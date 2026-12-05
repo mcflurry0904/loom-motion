@@ -13,23 +13,11 @@
 - **硬性物理安全护栏**：XY 软限位拦截、跨手机移动 Z 轴强制抬起互锁、电磁铁单次最大通电防烧保护。
 - **软硬解耦双模执行**：同一套核心流水线无缝切换 `MockSerialTransport`（无硬件 2D 仿真）与 `GrblSerialTransport`（真实 USB 串口）。
 
-## 快速开始（无硬件仿真模式）
+## GitHub CI（无硬件仿真模式）
 
-```bash
-# 1. 创建虚拟环境并安装开发依赖
-python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+GitHub Actions 的 [CI 工作流](.github/workflows/ci.yml) 会在 push、Pull Request 和手动触发时，使用 conda 运行 `ruff`、`mypy`、带覆盖率的 `pytest`，检查四个核心模块均达到 90% 覆盖率，并生成可下载的仿真图。仓库接入 GitHub 后，可在 Actions 页面查看结果和 `demo-trajectory` 产物。
 
-# 2. 运行全套自动化测试
-pytest -v --cov=loom_motion
-
-# 3. 生成拟人化点击与滑动演示轨迹并输出 2D 可视化图片
-loom-motion simulate \
-  --machine config/machine.yaml \
-  --phones config/phones.yaml \
-  --output artifacts/demo_trajectory.png
-```
+推送代码或提交 PR 即可触发检查；也可以在 GitHub 的 **Actions → CI → Run workflow** 手动运行。完成后在该次运行的 **Artifacts** 下载 `demo-trajectory`。
 
 ## 目录说明
 

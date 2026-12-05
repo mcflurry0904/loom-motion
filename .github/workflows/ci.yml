@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up conda
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          activate-environment: loom-motion
+          python-version: '3.11'
+
+      - name: Install project and development dependencies
+        run: python -m pip install -e '.[dev]'
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Type check
+        run: mypy src
+
+      - name: Test with coverage
+        run: pytest -v --cov=loom_motion --cov-report=term-missing
+
+      - name: Enforce core coverage thresholds
+        run: |
+          coverage report --include='*/loom_motion/calibration.py' --fail-under=90
+          coverage report --include='*/loom_motion/kinematics.py' --fail-under=90
+          coverage report --include='*/loom_motion/safety.py' --fail-under=90
+          coverage report --include='*/loom_motion/compiler.py' --fail-under=90
+
+      - name: Generate simulation image
+        run: |
+          loom-motion simulate \
+            --machine config/machine.yaml \
+            --phones config/phones.yaml \
+            --seed 42 \
+            --output artifacts/demo_trajectory.png
+
+      - name: Upload simulation image
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-trajectory
+          path: artifacts/demo_trajectory.png
+          if-no-files-found: error
