@@ -58,6 +58,7 @@ class MotionState(Contract):
     z_is_down: bool = False
     phone_id: str | None = None
     cooldown_elapsed_ms: float = float("inf")
+    last_z_up_monotonic: float | None = None
 
 
 class GCodeProgram(Contract):

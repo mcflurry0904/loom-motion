@@ -88,4 +88,5 @@ class SafetyGuard:
                 cooldown += elapsed_ms
         if down:
             raise SafetyViolationError("plan ends with Z down")
-        return MotionState(xy_mm=xy, z_is_down=False, cooldown_elapsed_ms=cooldown)
+        return MotionState(xy_mm=xy, z_is_down=False, cooldown_elapsed_ms=cooldown,
+                           last_z_up_monotonic=state.last_z_up_monotonic)

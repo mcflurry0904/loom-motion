@@ -46,3 +46,19 @@ def test_swipe_curved_and_shaped() -> None:
     assert feeds[0] is not None and feeds[-1] is not None
     assert max(f for f in feeds if f is not None) > feeds[0]
     assert max(f for f in feeds if f is not None) > feeds[-1]
+
+
+def test_safe_edge_sampling() -> None:
+    motion = engine(11)
+    tap = TapIntent(phone_id="phone_01", pixel_xy=(40., 1200.))
+    swipe = SwipeIntent(phone_id="phone_01", start_px=(40., 600.),
+                         end_px=(80., 1500.))
+    for _ in range(100):
+        tap_xy = motion.tap(tap).segments[0].target_xy_mm
+        assert tap_xy is not None
+        assert motion.mapper.is_inside_phone_safe_zone("phone_01", *tap_xy)
+        plan = motion.swipe(swipe)
+        for segment in plan.segments:
+            if segment.target_xy_mm is not None:
+                assert motion.mapper.is_inside_phone_safe_zone(
+                    "phone_01", *segment.target_xy_mm)

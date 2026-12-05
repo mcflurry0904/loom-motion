@@ -26,3 +26,4 @@ serial:
   baudrate: 115200
   timeout_sec: 2.0
   command_timeout_sec: 10.0
+  startup_delay_sec: 2.0   # GRBL 串口打开后复位启动等待

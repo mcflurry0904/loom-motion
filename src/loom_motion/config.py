@@ -50,6 +50,7 @@ class SerialConfig(Contract):
     baudrate: int = Field(gt=0)
     timeout_sec: float = Field(gt=0)
     command_timeout_sec: float = Field(gt=0)
+    startup_delay_sec: float = Field(default=2.0, ge=0)
 
 
 class MachineConfig(Contract):

@@ -10,6 +10,10 @@ class MockSerialTransport:
         self.connected = False
         self.stopped = False
 
+    @property
+    def is_connected(self) -> bool:
+        return self.connected
+
     def connect(self) -> None:
         self.connected = True
 

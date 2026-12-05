@@ -17,19 +17,49 @@ class SerialPort(Protocol):
 
 
 class GrblSerialTransport:
-    def __init__(self, config: SerialConfig, serial_port: SerialPort | None = None):
+    def __init__(self, config: SerialConfig, serial_port: SerialPort | None = None,
+                 up_command: str = "M5"):
         self.config = config
         self.port = serial_port
+        self.up_command = up_command
+        self._injected = serial_port is not None
+        self._ready = False
+
+    @property
+    def is_connected(self) -> bool:
+        return self.port is not None
 
     def connect(self) -> None:
         if self.port is None:
-            self.port = serial.Serial(self.config.port, self.config.baudrate,
-                                      timeout=self.config.timeout_sec)
+            try:
+                self.port = serial.Serial(self.config.port, self.config.baudrate,
+                                          timeout=self.config.timeout_sec)
+            except (OSError, serial.SerialException) as exc:
+                raise GrblExecutionError(f"serial connection failed: {exc}") from exc
+            self._injected = False
+            self._ready = False
+        if not self._ready:
+            try:
+                self.port.write(b"\r\n\r\n")
+                if self.config.startup_delay_sec and not self._injected:
+                    time.sleep(self.config.startup_delay_sec)
+                reset = getattr(self.port, "reset_input_buffer", None)
+                if callable(reset):
+                    reset()
+                else:
+                    for _ in range(32):
+                        if not self.port.readline():
+                            break
+            except OSError as exc:
+                self.disconnect()
+                raise GrblExecutionError(f"GRBL startup failed: {exc}") from exc
+            self._ready = True
 
     def disconnect(self) -> None:
         if self.port is not None:
             self.port.close()
             self.port = None
+            self._ready = False
 
     def send_line(self, line: str) -> str:
         if self.port is None:
@@ -56,7 +86,7 @@ class GrblSerialTransport:
     def emergency_stop(self) -> None:
         if self.port is None:
             return
-        for command in (b"!", b"M5\n", b"\x18"):
+        for command in (b"!", b"\x18", (self.up_command + "\n").encode("ascii")):
             try:
                 self.port.write(command)
             except OSError:
