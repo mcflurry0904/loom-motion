@@ -15,7 +15,7 @@
 
 ## GitHub CI（无硬件仿真模式）
 
-GitHub Actions 的 [CI 工作流](.github/workflows/ci.yml) 会在 push、Pull Request 和手动触发时，使用 conda 运行 `ruff`、`mypy`、带覆盖率的 `pytest`，检查四个核心模块均达到 90% 覆盖率，并生成可下载的仿真图。仓库接入 GitHub 后，可在 Actions 页面查看结果和 `demo-trajectory` 产物。
+GitHub Actions 的 [CI 工作流](.github/workflows/ci.yml) 会在 push、Pull Request 和手动触发时，使用 Python 3.11 和 pip 缓存运行 `ruff`、`mypy`、带覆盖率的 `pytest` 与 CLI 冒烟测试，检查四个核心模块均达到 90% 覆盖率，并生成可下载的仿真图。仓库接入 GitHub 后，可在 Actions 页面查看结果和 `demo-trajectory` 产物。
 
 推送代码或提交 PR 即可触发检查；也可以在 GitHub 的 **Actions → CI → Run workflow** 手动运行。完成后在该次运行的 **Artifacts** 下载 `demo-trajectory`。
 
