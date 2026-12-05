@@ -1,0 +1,28 @@
+machine:
+  name: "loom-gantry-01"
+  work_area_mm:
+    x_min: 0.0
+    x_max: 400.0
+    y_min: 0.0
+    y_max: 400.0
+  home_position_mm: [0.0, 0.0]
+  feedrate_mm_per_min:
+    rapid_travel: 18000.0     # 空移速度 (300 mm/s)
+    swipe_min: 1200.0         # 滑动最低进给 (20 mm/s)
+    swipe_max: 15000.0        # 滑动最高进给 (250 mm/s)
+
+z_actuator:
+  # 可选: solenoid_m3 (主轴PWM驱动电磁铁), coolant_m8 (冷却口驱动), stepper_z (步进Z轴)
+  mode: "solenoid_m3"
+  down_command: "M3 S1000"    # 下压/吸合
+  up_command: "M5"            # 抬起/断电
+  engage_delay_ms: 25         # 电磁铁吸合机械响应延迟
+  release_delay_ms: 25        # 电磁铁回弹机械响应延迟
+  max_continuous_on_ms: 1500  # 单次最大连续通电时间（防烧线圈）
+  min_cooldown_ms: 80         # 两次吸合间最小冷却时间
+
+serial:
+  port: "/dev/ttyLoomGRBL"
+  baudrate: 115200
+  timeout_sec: 2.0
+  command_timeout_sec: 10.0

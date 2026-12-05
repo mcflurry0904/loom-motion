@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "loom-motion"
+version = "0.1.0"
+description = "Loom/Weaver G-code generator and humanized kinematics engine for CoreXY phone matrix"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "pydantic>=2.7,<3.0",
+    "pyyaml>=6.0,<7.0",
+    "pyserial>=3.5,<4.0",
+    "typer>=0.12,<1.0",
+    "matplotlib>=3.8,<4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "types-PyYAML",
+    "types-pyserial",
+]
+
+[project.scripts]
+loom-motion = "loom_motion.cli:app"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true

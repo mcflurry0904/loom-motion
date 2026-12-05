@@ -1,0 +1,16 @@
+phones:
+  phone_01:
+    screen_resolution: [1080, 2400]
+    # 手眼标定 4 个角点：屏幕像素 [u, v] -> 龙门绝对物理坐标 [X_mm, Y_mm]
+    # 顺序：左上、右上、右下、左下
+    calibration_points:
+      pixel: [[0, 0], [1080, 0], [1080, 2400], [0, 2400]]
+      physical_mm: [[20.0, 20.0], [92.0, 20.0], [92.0, 180.0], [20.0, 180.0]]
+    safe_margin_mm: 2.0       # 屏幕边缘防滑出安全余量
+
+  phone_02:
+    screen_resolution: [1080, 2400]
+    calibration_points:
+      pixel: [[0, 0], [1080, 0], [1080, 2400], [0, 2400]]
+      physical_mm: [[110.0, 20.0], [182.0, 20.0], [182.0, 180.0], [110.0, 180.0]]
+    safe_margin_mm: 2.0
